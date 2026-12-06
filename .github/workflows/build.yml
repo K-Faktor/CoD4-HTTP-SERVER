@@ -14,13 +14,13 @@ on:
 jobs:
   linux-i386:
     name: Linux i386 plugin
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout fastdl plugin
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Checkout CoD4X SDK/server tree
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: callofduty4x/CoD4x_Server
           ref: ${{ inputs.cod4x_ref || 'master' }}
@@ -48,7 +48,7 @@ jobs:
           test "$(readelf -h build/fastdl.so | awk '/Class/{print $2}')" = "ELF32"
 
       - name: Upload Linux artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fastdl-linux-i386
           path: build/fastdl.so
@@ -59,10 +59,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout fastdl plugin
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Checkout CoD4X SDK/server tree
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: callofduty4x/CoD4x_Server
           ref: ${{ inputs.cod4x_ref || 'master' }}
@@ -92,7 +92,7 @@ jobs:
           cmake --build build --parallel
 
       - name: Upload Windows artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fastdl-windows-x86
           path: build/fastdl.dll
