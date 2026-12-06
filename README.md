@@ -44,6 +44,26 @@ Add this line to **`server.cfg`**:
 loadplugin fastdl
 ```
 
+
+## GitHub Actions
+
+This repository builds against `callofduty4x/CoD4x_Server` because CoD4X plugin
+headers are not vendored here.
+
+The workflow in `.github/workflows/build.yml` produces:
+
+- `fastdl-linux-i386` → `fastdl.so`
+- `fastdl-windows-x86` → `fastdl.dll`
+
+Manual run allows choosing a CoD4X ref:
+
+```yaml
+cod4x_ref: master
+```
+
+Do not strip release binaries. CoD4X checks plugin file information before
+`OnInit()` runs.
+
 ## Building from source
 
 ### Windows

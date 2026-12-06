@@ -319,8 +319,8 @@ namespace fastdl
 		const DWORD attr = GetFileAttributesA(ToSystemPath(path).c_str());
 		return attr != INVALID_FILE_ATTRIBUTES && ( attr & FILE_ATTRIBUTE_DIRECTORY ) == 0;
 #else
-		(void)path;
-		return false;
+		std::error_code ec;
+		return fs::is_regular_file(fs::path(path), ec);
 #endif
 	}
 

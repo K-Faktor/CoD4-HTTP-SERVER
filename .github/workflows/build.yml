@@ -1,0 +1,99 @@
+name: build-fastdl
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      cod4x_ref:
+        description: CoD4X_Server git ref to build against
+        required: false
+        default: master
+
+jobs:
+  linux-i386:
+    name: Linux i386 plugin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fastdl plugin
+        uses: actions/checkout@v4
+
+      - name: Checkout CoD4X SDK/server tree
+        uses: actions/checkout@v4
+        with:
+          repository: callofduty4x/CoD4x_Server
+          ref: ${{ inputs.cod4x_ref || 'master' }}
+          path: CoD4x_Server
+
+      - name: Install 32-bit Linux toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake make binutils gcc-multilib g++-multilib
+
+      - name: Put plugin into CoD4X tree
+        run: |
+          mkdir -p CoD4x_Server/plugins/fastdlserver
+          cp -a CMakeLists.txt exports.def src README.md CoD4x_Server/plugins/fastdlserver/
+
+      - name: Build fastdl.so
+        run: |
+          cmake -S CoD4x_Server/plugins/fastdlserver -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+
+      - name: Verify Linux artifact
+        run: |
+          file build/fastdl.so
+          readelf -h build/fastdl.so | egrep 'Class|Machine|Type'
+          test "$(readelf -h build/fastdl.so | awk '/Class/{print $2}')" = "ELF32"
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fastdl-linux-i386
+          path: build/fastdl.so
+          if-no-files-found: error
+
+  windows-x86:
+    name: Windows x86 plugin
+    runs-on: windows-latest
+    steps:
+      - name: Checkout fastdl plugin
+        uses: actions/checkout@v4
+
+      - name: Checkout CoD4X SDK/server tree
+        uses: actions/checkout@v4
+        with:
+          repository: callofduty4x/CoD4x_Server
+          ref: ${{ inputs.cod4x_ref || 'master' }}
+          path: CoD4x_Server
+
+      - name: Put plugin into CoD4X tree
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force CoD4x_Server/plugins/fastdlserver | Out-Null
+          Copy-Item CMakeLists.txt,exports.def,README.md CoD4x_Server/plugins/fastdlserver/
+          Copy-Item src -Recurse CoD4x_Server/plugins/fastdlserver/
+
+      - name: Setup MinGW i686
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW32
+          update: true
+          install: >-
+            mingw-w64-i686-toolchain
+            mingw-w64-i686-cmake
+            mingw-w64-i686-ninja
+
+      - name: Build fastdl.dll
+        shell: msys2 {0}
+        run: |
+          cmake -S CoD4x_Server/plugins/fastdlserver -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fastdl-windows-x86
+          path: build/fastdl.dll
+          if-no-files-found: error

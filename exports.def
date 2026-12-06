@@ -1,0 +1,6 @@
+LIBRARY cod4x18_dedrun
+EXPORTS
+	Plugin_Printf
+	Plugin_PrintWarning
+	Plugin_Cvar_VariableIntegerValue
+	Plugin_Cvar_VariableStringBuffer
